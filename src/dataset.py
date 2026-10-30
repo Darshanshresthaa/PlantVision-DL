@@ -4,10 +4,11 @@ import torch
 from torchvision import transforms
 from torch.utils.data import random_split,DataLoader
 from pathlib import Path
+import json
 
 SEED = 42
 
-
+SAVE_INFORMATION_FILE = "dataset_information.json"
 def prepare_dataset(folder_path=None,transformation=None):
 
     if folder_path is None:
@@ -38,7 +39,7 @@ def store_dataset_information(
     DATA_DIR=Path.cwd() / "PlantVillage"
 ):
 
-    save_file_name = "dataset_information.txt"
+    save_file_name = SAVE_INFORMATION_FILE
 
     DATA_DIR = Path(DATA_DIR)
 
@@ -78,43 +79,20 @@ def store_dataset_information(
 
     total_images = sum(classes_count.values())
 
+
+
+    dataset_information = {
+        "class_labels": label,
+        "images_per_class": classes_count,
+        "total_images": total_images,
+        "image_format_distribution": image_extension_total
+    }
+
+    with open("dataset_information.json", "w") as file:
+        json.dump(dataset_information, file, indent=4)
+
+    print("Dataset information saved successfully! in JSON format")
    
-    with open(save_file_name, "w") as file:
-
-        file.write("========== DATASET INFORMATION ==========\n\n")
-
-        file.write("## Class Labels Information\n")
-        file.write(str(label) + "\n\n")
-
-        file.write("## Images Per Class\n")
-
-        for class_name, count in classes_count.items():
-            file.write(f"{class_name}: {count}\n")
-
-        file.write(f"\nTotal Images: {total_images}\n\n")
-
-        file.write("## Image Format Distribution\n")
-
-        for extension, count in image_extension_total.items():
-            file.write(f"{extension}: {count}\n")
-
-    print("========== DATASET INFORMATION ==========")
-
-    print("\nClass Labels:")
-    print(label)
-
-    print("\nImages Per Class:")
-
-    for class_name, count in classes_count.items():
-        print(f"{class_name}: {count}")
-
-    print(f"\nTotal Images: {total_images}")
-
-    print("\nImage Format Distribution:")
-    print(image_extension_total)
-
-    print(f"\nDataset information saved to: {save_file_name}")
-
     return label
 
 
