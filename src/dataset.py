@@ -3,7 +3,6 @@ from torchvision.datasets import ImageFolder
 import torch
 from torchvision import transforms
 from torch.utils.data import random_split,DataLoader
-from pathlib import Path
 import json
 
 SEED = 42
@@ -29,9 +28,6 @@ def prepare_dataset(folder_path=None,transformation=None):
         dataset = ImageFolder(root=str(DATA_DIR))
 
     return dataset
-
-
-from pathlib import Path
 
 
 def store_dataset_information(
@@ -88,7 +84,7 @@ def store_dataset_information(
         "image_format_distribution": image_extension_total
     }
 
-    with open("dataset_information.json", "w") as file:
+    with open(save_file_name, "w") as file:
         json.dump(dataset_information, file, indent=4)
 
     print("Dataset information saved successfully! in JSON format")
@@ -106,7 +102,7 @@ def load_data(file_path):
 
     dataset = prepare_dataset(file_path,transformation=resized_image)
 
-    store_dataset_info = store_dataset_information(dataset=dataset)
+    store_dataset_info = store_dataset_information(dataset=dataset,DATA_DIR=dataset.root)
 
     return dataset,store_dataset_info
 
