@@ -72,16 +72,22 @@ class GradCAM:
 
         resized_heatmap = heatmap_resized.squeeze().detach().cpu().numpy()
 
-        return normalized_metrix.detach(),prediction_class,resized_heatmap
+        return {
+        'normalized_metrix':normalized_metrix.detach(),
+        'prediction_class':prediction_class,
+        'resized_heatmap':resized_heatmap
+        }
     
 
 
-    def segment_mask(self,image,resized_heat_map,thresold = 0.5):
+    def segment_mask(self,image,thresold = 0.6):
 
-        normalized_metrix,prediction_class,resized_heatmap = self.generate_heatmap(image=image)
+        resized_heatmap = self.generate_heatmap(image=image)['resized_heatmap']
         binary_mask = (resized_heatmap >= thresold).astype(np.uint8)
 
-        return binary_mask
+        return {
+            'binary_mask':binary_mask
+            }
     
 
 
