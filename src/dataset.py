@@ -7,7 +7,7 @@ import json
 
 SEED = 42
 
-SAVE_INFORMATION_FILE = "dataset_information.json"
+SAVE_INFORMATION_FILE = "information.json"
 def prepare_dataset(folder_path=None,transformation=None):
 
     if folder_path is None:
