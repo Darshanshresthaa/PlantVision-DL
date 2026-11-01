@@ -11,11 +11,7 @@ import uvicorn
 from fastapi import FastAPI, UploadFile, File, HTTPException
 from PIL import Image
 
-# ---------------------------------------------------------------
-# Setup: let Python find the "src" folder and make file paths
-# like "model_checkpointer" and "information.json" work no matter
-# where you start the server from.
-# ---------------------------------------------------------------
+
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BACKEND_DIR.parent
 
@@ -28,12 +24,8 @@ app = FastAPI()
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-# We load the model only ONE time and reuse it for every request.
-# (Loading it on every request would be slow.)
 loaded_model = None
 
-# Grad-CAM keeps some temporary values inside, so we let only one
-# prediction run at a time to avoid mixing up two requests.
 predict_lock = threading.Lock()
 
 
@@ -44,33 +36,6 @@ def get_model():
         loaded_model = load_model()
 
     return loaded_model
-
-
-def numpy_to_base64_png(array):
-    """Turn a numpy image (values 0-255) into a base64 PNG text string."""
-
-    image = Image.fromarray(array.astype(np.uint8))
-
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-
-    return base64.b64encode(buffer.getvalue()).decode("utf-8")
-
-
-def make_heatmap_overlay(original_tensor, heatmap):
-    """Paint the heatmap (blue = low, red = high) on top of the leaf image."""
-
-    # tensor shape (1, 3, 128, 128) -> picture shape (128, 128, 3)
-    original = original_tensor.squeeze(0).permute(1, 2, 0).cpu().numpy() * 255
-
-    red = heatmap
-    green = 1 - np.abs(2 * heatmap - 1)
-    blue = 1 - heatmap
-    color_map = np.stack([red, green, blue], axis=-1) * 255
-
-    # 60% leaf + 40% heatmap colors
-    return 0.6 * original + 0.4 * color_map
-
 
 @app.get("/")
 def read_root():
