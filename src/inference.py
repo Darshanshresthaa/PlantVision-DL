@@ -214,7 +214,7 @@ def predict(data ,model = None,device =None,thresold = 0.6):
 
     labels = training_data_information()['labels']
 
-    class_names={}
+    
 
     for key,value in labels.items():
         if value == predicted_class:
@@ -236,11 +236,15 @@ def predict(data ,model = None,device =None,thresold = 0.6):
 
     segment_mask = grad_cam.segment_mask(reshaped_image)['binary_mask']
 
+
+    probabilities = []
+    for score in probability_score.squeeze(0).tolist():
+        probabilities.append(score)
     
 
     return {
         'predicted_class':predicted_class,
-        'probability_score':probability_score.squeeze(0).round(decimals=4).tolist(),
+        'probability_score':probabilities,
         'actual_class_name':class_name,
         'heatmap':heatmap,
         'segment_mask':segment_mask,
