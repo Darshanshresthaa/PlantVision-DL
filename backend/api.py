@@ -1,16 +1,17 @@
-import base64
-import io
 import os
 import sys
 import threading
 from pathlib import Path
 
-import numpy as np
 import torch
 import uvicorn
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from PIL import Image
 
+import base64
+import numpy as np
+from io import BytesIO
+from PIL import Image
+import matplotlib.pyplot as plt
 
 BACKEND_DIR = Path(__file__).resolve().parent
 PROJECT_DIR = BACKEND_DIR.parent
@@ -36,6 +37,26 @@ def get_model():
         loaded_model = load_model()
 
     return loaded_model
+
+
+def numpy_to_base64_png(array):
+
+    image = Image.fromarray(array.astype(np.uint8))
+
+    buffer = BytesIO()
+    image.save(buffer, format="PNG")
+
+    return base64.b64encode(buffer.getvalue()).decode("utf-8")
+
+def heatmap_to_color_image(heatmap):
+
+    colormap = plt.get_cmap("jet")      
+
+    colored = colormap(heatmap)       
+
+    colored = colored[:, :, :3]         # throw away alpha, keep red, green, blue
+
+    return colored * 255                
 
 @app.get("/")
 def read_root():
@@ -117,12 +138,15 @@ def predict_output(file: UploadFile = File(...)):
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
 
+
     
     prediction_result = {
         "predicted_class": result['predicted_class'],
         "class_name": result['actual_class_name'],
         "probab_score": result['probability_score'], 
         "actual_class_name": result['actual_class_name'],
+        'h_map': numpy_to_base64_png(heatmap_to_color_image(result['heatmap'])),
+        's_mask': numpy_to_base64_png(heatmap_to_color_image(result['segment_mask'])*255)
     }
 
     return {
