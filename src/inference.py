@@ -215,13 +215,13 @@ def predict(data ,model = None,device =None,thresold = 0.6):
     labels = training_data_information()['labels']
 
     
+    class_name = "Unknown"
 
     for key,value in labels.items():
         if value == predicted_class:
-            class_name= key
+            class_name = key
             
 
-    # class_name = class_names.get(predicted_class,"Unknown")
 
 
     # Grad-CAM needs gradients, so it must run outside torch.no_grad()
