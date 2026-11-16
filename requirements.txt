@@ -1,0 +1,25 @@
+# Deep learning
+torch>=2.1
+torchvision>=0.16
+
+# Data, images and plots
+numpy
+pillow
+pandas
+matplotlib
+seaborn
+
+# Metrics
+scikit-learn
+
+# Backend (API)
+fastapi
+uvicorn
+python-multipart
+
+# Frontend (web app)
+streamlit>=1.36
+requests
+
+# Optional: only needed to open the notebook in notebooks/
+# jupyter

@@ -21,7 +21,9 @@ os.chdir(PROJECT_DIR)
 
 from src.inference import training_data_information, load_total_parameter, get_model_architecture, predict, load_model
 
-app = FastAPI()
+app = FastAPI(
+    description='CNN-Model'
+)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
@@ -146,7 +148,7 @@ def predict_output(file: UploadFile = File(...)):
         "probab_score": result['probability_score'], 
         "actual_class_name": result['actual_class_name'],
         'h_map': numpy_to_base64_png(heatmap_to_color_image(result['heatmap'])),
-        's_mask': numpy_to_base64_png(heatmap_to_color_image(result['segment_mask'])*255)
+        's_mask': numpy_to_base64_png(heatmap_to_color_image(result['segment_mask']))
     }
 
     return {
